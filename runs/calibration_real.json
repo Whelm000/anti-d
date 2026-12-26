@@ -1,0 +1,14 @@
+{
+ "fpr": 0.01,
+ "n_benign_runs": 31,
+ "d1": {
+  "threshold": 60.775018,
+  "n_scores": 14012,
+  "observed_fpr": 0.0101
+ },
+ "d2": {
+  "threshold": 9.863076,
+  "n_scores": 248,
+  "observed_fpr": 0.0121
+ }
+}

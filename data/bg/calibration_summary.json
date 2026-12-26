@@ -1,0 +1,50 @@
+{
+ "286": {
+  "target": 0.2,
+  "windows": [
+   [
+    "calibration_verify.json",
+    0.1819
+   ],
+   [
+    "calibration_final.json",
+    0.2004
+   ]
+  ],
+  "pooled_seconds": 180.9,
+  "pooled_utilization": 0.1942,
+  "error_pct": -2.9
+ },
+ "572": {
+  "target": 0.4,
+  "windows": [
+   [
+    "calibration_verify.json",
+    0.4124
+   ],
+   [
+    "calibration_final.json",
+    0.424
+   ]
+  ],
+  "pooled_seconds": 181.2,
+  "pooled_utilization": 0.4201,
+  "error_pct": 5.04
+ },
+ "857": {
+  "target": 0.6,
+  "windows": [
+   [
+    "calibration_verify.json",
+    0.6136
+   ],
+   [
+    "calibration_final.json",
+    0.5574
+   ]
+  ],
+  "pooled_seconds": 180.9,
+  "pooled_utilization": 0.5762,
+  "error_pct": -3.97
+ }
+}

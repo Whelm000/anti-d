@@ -1,0 +1,145 @@
+{
+ "background": "bg40",
+ "capture_integrity": {
+  "pcap_bytes": 2546226706,
+  "ratio": 1.0134,
+  "tc_bytes": 2512485784
+ },
+ "d1_max": 56.5899,
+ "d1_windows": 482,
+ "d2_windows": 8,
+ "family": "benign",
+ "mode": "b1",
+ "probe": {
+  "attack": {
+   "n": 1419,
+   "ok": 1419,
+   "p95_ms": 1006.72,
+   "per_endpoint": {
+    "probe_asset": {
+     "n": 12,
+     "ok": 12,
+     "p50_ms": 436.12,
+     "p95_ms": 1039.98,
+     "p99_ms": 1039.98,
+     "success_rate": 1.0
+    },
+    "probe_health": {
+     "n": 1093,
+     "ok": 1093,
+     "p50_ms": 6.63,
+     "p95_ms": 123.94,
+     "p99_ms": 226.22,
+     "success_rate": 1.0
+    },
+    "probe_login": {
+     "n": 242,
+     "ok": 242,
+     "p50_ms": 111.01,
+     "p95_ms": 216.67,
+     "p99_ms": 288.89,
+     "success_rate": 1.0
+    },
+    "probe_stream": {
+     "n": 72,
+     "ok": 72,
+     "p50_ms": 2008.88,
+     "p95_ms": 2063.61,
+     "p99_ms": 2085.36,
+     "success_rate": 1.0
+    }
+   },
+   "success_rate": 1.0
+  },
+  "post": {
+   "n": 262,
+   "ok": 262,
+   "p95_ms": 928.99,
+   "per_endpoint": {
+    "probe_asset": {
+     "n": 3,
+     "ok": 3,
+     "p50_ms": 436.83,
+     "p95_ms": 928.99,
+     "p99_ms": 928.99,
+     "success_rate": 1.0
+    },
+    "probe_health": {
+     "n": 202,
+     "ok": 202,
+     "p50_ms": 6.61,
+     "p95_ms": 106.58,
+     "p99_ms": 145.95,
+     "success_rate": 1.0
+    },
+    "probe_login": {
+     "n": 44,
+     "ok": 44,
+     "p50_ms": 110.59,
+     "p95_ms": 170.02,
+     "p99_ms": 219.13,
+     "success_rate": 1.0
+    },
+    "probe_stream": {
+     "n": 13,
+     "ok": 13,
+     "p50_ms": 2008.41,
+     "p95_ms": 2081.42,
+     "p99_ms": 2081.42,
+     "success_rate": 1.0
+    }
+   },
+   "success_rate": 1.0
+  },
+  "pre": {
+   "n": 231,
+   "ok": 231,
+   "p95_ms": 1005.65,
+   "per_endpoint": {
+    "probe_asset": {
+     "n": 2,
+     "ok": 2,
+     "p50_ms": 1462.67,
+     "p95_ms": 1462.67,
+     "p99_ms": 1462.67,
+     "success_rate": 1.0
+    },
+    "probe_health": {
+     "n": 178,
+     "ok": 178,
+     "p50_ms": 6.45,
+     "p95_ms": 77.5,
+     "p99_ms": 136.18,
+     "success_rate": 1.0
+    },
+    "probe_login": {
+     "n": 40,
+     "ok": 40,
+     "p50_ms": 110.76,
+     "p95_ms": 154.52,
+     "p99_ms": 227.46,
+     "success_rate": 1.0
+    },
+    "probe_stream": {
+     "n": 11,
+     "ok": 11,
+     "p50_ms": 1064.27,
+     "p95_ms": 2035.92,
+     "p99_ms": 2035.92,
+     "success_rate": 1.0
+    }
+   },
+   "success_rate": 1.0
+  }
+ },
+ "run_id": "2026-12-20T08-31_benign_bg40_s0_k1",
+ "scenario": "benign_bg40",
+ "seed": 0,
+ "uplink_utilization": {
+  "attack": 0.4219,
+  "post": 0.4701,
+  "pre": 0.3511
+ },
+ "victim_errors_end": "0",
+ "victim_latency_p95_max": 287.104
+}

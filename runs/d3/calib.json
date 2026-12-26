@@ -1,0 +1,7 @@
+{
+ "detector": "d3_kitsune",
+ "threshold": 3.399272,
+ "sample": 10,
+ "fpr": 0.01,
+ "n_scores": 481
+}

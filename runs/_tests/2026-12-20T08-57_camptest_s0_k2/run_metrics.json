@@ -1,0 +1,129 @@
+{
+ "background": "bg40",
+ "capture_integrity": {
+  "pcap_bytes": 193247496,
+  "ratio": 1.042,
+  "tc_bytes": 185465906
+ },
+ "d1_max": 2.8645,
+ "d1_windows": 41,
+ "d2_windows": 0,
+ "family": "http-flood",
+ "mode": "t2",
+ "probe": {
+  "attack": {
+   "n": 129,
+   "ok": 129,
+   "p95_ms": 1054.99,
+   "per_endpoint": {
+    "probe_asset": {
+     "n": 1,
+     "ok": 1,
+     "p50_ms": 514.53,
+     "p95_ms": 514.53,
+     "p99_ms": 514.53,
+     "success_rate": 1.0
+    },
+    "probe_health": {
+     "n": 98,
+     "ok": 98,
+     "p50_ms": 4.92,
+     "p95_ms": 108.08,
+     "p99_ms": 209.56,
+     "success_rate": 1.0
+    },
+    "probe_login": {
+     "n": 23,
+     "ok": 23,
+     "p50_ms": 90.35,
+     "p95_ms": 129.45,
+     "p99_ms": 271.59,
+     "success_rate": 1.0
+    },
+    "probe_stream": {
+     "n": 7,
+     "ok": 7,
+     "p50_ms": 2005.92,
+     "p95_ms": 2031.86,
+     "p99_ms": 2031.86,
+     "success_rate": 1.0
+    }
+   },
+   "success_rate": 1.0
+  },
+  "post": {
+   "n": 61,
+   "ok": 61,
+   "p95_ms": 151.5,
+   "per_endpoint": {
+    "probe_health": {
+     "n": 48,
+     "ok": 48,
+     "p50_ms": 4.66,
+     "p95_ms": 48.65,
+     "p99_ms": 135.33,
+     "success_rate": 1.0
+    },
+    "probe_login": {
+     "n": 10,
+     "ok": 10,
+     "p50_ms": 93.22,
+     "p95_ms": 151.5,
+     "p99_ms": 151.5,
+     "success_rate": 1.0
+    },
+    "probe_stream": {
+     "n": 3,
+     "ok": 3,
+     "p50_ms": 2021.11,
+     "p95_ms": 2025.02,
+     "p99_ms": 2025.02,
+     "success_rate": 1.0
+    }
+   },
+   "success_rate": 1.0
+  },
+  "pre": {
+   "n": 3,
+   "ok": 3,
+   "p95_ms": 701.49,
+   "per_endpoint": {
+    "probe_asset": {
+     "n": 1,
+     "ok": 1,
+     "p50_ms": 701.49,
+     "p95_ms": 701.49,
+     "p99_ms": 701.49,
+     "success_rate": 1.0
+    },
+    "probe_health": {
+     "n": 1,
+     "ok": 1,
+     "p50_ms": 58.86,
+     "p95_ms": 58.86,
+     "p99_ms": 58.86,
+     "success_rate": 1.0
+    },
+    "probe_login": {
+     "n": 1,
+     "ok": 1,
+     "p50_ms": 103.46,
+     "p95_ms": 103.46,
+     "p99_ms": 103.46,
+     "success_rate": 1.0
+    }
+   },
+   "success_rate": 1.0
+  }
+ },
+ "run_id": "2026-12-20T08-57_camptest_s0_k2",
+ "scenario": "camptest",
+ "seed": 0,
+ "uplink_utilization": {
+  "attack": 0.3905,
+  "post": 0.0942,
+  "pre": 0.5723
+ },
+ "victim_errors_end": "0",
+ "victim_latency_p95_max": 296.023
+}

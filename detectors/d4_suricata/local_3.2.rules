@@ -1,0 +1,18 @@
+# Local rules for the anti-d testbed. ET Open supplies the signature surface;
+# these add the rate and shape rules that ET Open has no reason to ship.
+#
+# Thresholds are per source. They are deliberately loose: the point of D4 in
+# this study is to measure how far signature plus crude rate rules carry,
+# so the rules should be what a competent operator would actually write, not a
+# tuned oracle for our attacks.
+# Suricata 3.2 syntax translation of local.rules, for the host-extracted bionic
+# package (the repo's local.rules target a current Suricata; only the HTTP
+# keywords differ: sticky buffers http.method/http.uri -> http_method/http_uri).
+
+alert tcp any any -> $HOME_NET 8080 (msg:"anti-d same-source SYN burst"; flags:S; threshold:type both, track by_src, count 20, seconds 10; sid:9000001; rev:1;)
+
+alert http $EXTERNAL_NET any -> $HOME_NET 8080 (msg:"anti-d repeated login from one source"; content:"POST"; http_method; content:"/login"; http_uri; threshold:type both, track by_src, count 30, seconds 10; sid:9000002; rev:1;)
+
+alert http $EXTERNAL_NET any -> $HOME_NET 8080 (msg:"anti-d identical URI hammered"; threshold:type both, track by_src, count 100, seconds 10; sid:9000003; rev:1;)
+
+alert tcp $EXTERNAL_NET any -> $HOME_NET 8080 (msg:"anti-d incomplete headers held open"; flow:established,to_server; dsize:0; threshold:type both, track by_src, count 50, seconds 60; sid:9000004; rev:1;)

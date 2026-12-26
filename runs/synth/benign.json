@@ -1,0 +1,9 @@
+{
+ "case": "benign",
+ "kind": "benign",
+ "pcap": "runs/synth/benign.pcap",
+ "attack_start": 60,
+ "attack_end": 180,
+ "seconds": 240,
+ "frames": 12488
+}

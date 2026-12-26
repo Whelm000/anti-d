@@ -1,0 +1,161 @@
+{
+ "background": "bg40",
+ "capture_integrity": {
+  "pcap_bytes": 1823274033,
+  "ratio": 1.0314,
+  "tc_bytes": 1767841803
+ },
+ "d1_max": 34.2987,
+ "d1_windows": 481,
+ "d2_windows": 8,
+ "family": "http-flood",
+ "mode": "cal",
+ "probe": {
+  "attack": {
+   "n": 221,
+   "ok": 181,
+   "p95_ms": 2486.93,
+   "per_endpoint": {
+    "probe_asset": {
+     "n": 11,
+     "ok": 11,
+     "p50_ms": 426.69,
+     "p95_ms": 855.71,
+     "p99_ms": 855.71,
+     "success_rate": 1.0
+    },
+    "probe_health": {
+     "n": 88,
+     "ok": 88,
+     "p50_ms": 4.67,
+     "p95_ms": 56.91,
+     "p99_ms": 110.47,
+     "success_rate": 1.0
+    },
+    "probe_login": {
+     "n": 69,
+     "ok": 29,
+     "p50_ms": 1573.42,
+     "p95_ms": 4630.68,
+     "p99_ms": 4978.24,
+     "success_rate": 0.4203
+    },
+    "probe_stream": {
+     "n": 53,
+     "ok": 53,
+     "p50_ms": 2005.65,
+     "p95_ms": 2041.23,
+     "p99_ms": 2050.59,
+     "success_rate": 1.0
+    }
+   },
+   "success_rate": 0.819
+  },
+  "post": {
+   "n": 13,
+   "ok": 11,
+   "p95_ms": 4522.76,
+   "per_endpoint": {
+    "probe_asset": {
+     "n": 1,
+     "ok": 1,
+     "p50_ms": 2982.88,
+     "p95_ms": 2982.88,
+     "p99_ms": 2982.88,
+     "success_rate": 1.0
+    },
+    "probe_health": {
+     "n": 4,
+     "ok": 4,
+     "p50_ms": 612.07,
+     "p95_ms": 739.86,
+     "p99_ms": 739.86,
+     "success_rate": 1.0
+    },
+    "probe_login": {
+     "n": 4,
+     "ok": 2,
+     "p50_ms": 4522.76,
+     "p95_ms": 4522.76,
+     "p99_ms": 4522.76,
+     "success_rate": 0.5
+    },
+    "probe_stream": {
+     "n": 4,
+     "ok": 4,
+     "p50_ms": 2005.95,
+     "p95_ms": 2572.39,
+     "p99_ms": 2572.39,
+     "success_rate": 1.0
+    }
+   },
+   "success_rate": 0.8462
+  },
+  "pre": {
+   "n": 224,
+   "ok": 224,
+   "p95_ms": 1021.33,
+   "per_endpoint": {
+    "probe_asset": {
+     "n": 2,
+     "ok": 2,
+     "p50_ms": 776.32,
+     "p95_ms": 776.32,
+     "p99_ms": 776.32,
+     "success_rate": 1.0
+    },
+    "probe_health": {
+     "n": 172,
+     "ok": 172,
+     "p50_ms": 4.92,
+     "p95_ms": 108.57,
+     "p99_ms": 145.18,
+     "success_rate": 1.0
+    },
+    "probe_login": {
+     "n": 38,
+     "ok": 38,
+     "p50_ms": 68.46,
+     "p95_ms": 174.14,
+     "p99_ms": 181.7,
+     "success_rate": 1.0
+    },
+    "probe_stream": {
+     "n": 12,
+     "ok": 12,
+     "p50_ms": 2007.15,
+     "p95_ms": 2109.27,
+     "p99_ms": 2109.27,
+     "success_rate": 1.0
+    }
+   },
+   "success_rate": 1.0
+  }
+ },
+ "run_id": "2026-12-21T03-32_anchor_http-flood_bg40_r68_s3_k4",
+ "scenario": "anchor_http-flood_bg40_r68",
+ "seed": 3,
+ "uplink_utilization": {
+  "attack": 0.1958,
+  "post": 0.8121,
+  "pre": 0.3851
+ },
+ "victim_errors_end": "0",
+ "victim_latency_p95_max": 9771.249,
+ "window_deltas": {
+  "attacker_bytes_out": 539120,
+  "attacker_completed": 23440,
+  "attacker_errors": 0,
+  "attacker_sent": 24372,
+  "n_attackers": 10,
+  "victim_bytes_out": 851193984,
+  "victim_counts": {
+   "asset": 162,
+   "health": 741,
+   "login": 25107,
+   "stream": 54
+  },
+  "victim_errors": 0,
+  "window_s": 360.0
+ }
+}

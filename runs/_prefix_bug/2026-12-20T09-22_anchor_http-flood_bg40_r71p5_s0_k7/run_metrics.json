@@ -1,0 +1,128 @@
+{
+ "background": "bg40",
+ "capture_integrity": {
+  "pcap_bytes": 1186334389,
+  "ratio": 1.0393,
+  "tc_bytes": 1141438720
+ },
+ "d1_max": 28.3302,
+ "d1_windows": 481,
+ "d2_windows": 8,
+ "family": "http-flood",
+ "mode": "cal",
+ "probe": {
+  "attack": {
+   "n": 146,
+   "ok": 100,
+   "p95_ms": 2032.66,
+   "per_endpoint": {
+    "probe_asset": {
+     "n": 9,
+     "ok": 9,
+     "p50_ms": 426.68,
+     "p95_ms": 854.67,
+     "p99_ms": 854.67,
+     "success_rate": 1.0
+    },
+    "probe_health": {
+     "n": 45,
+     "ok": 45,
+     "p50_ms": 4.61,
+     "p95_ms": 37.17,
+     "p99_ms": 60.83,
+     "success_rate": 1.0
+    },
+    "probe_login": {
+     "n": 46,
+     "ok": 0,
+     "p50_ms": null,
+     "p95_ms": null,
+     "p99_ms": null,
+     "success_rate": 0.0
+    },
+    "probe_stream": {
+     "n": 46,
+     "ok": 46,
+     "p50_ms": 2005.88,
+     "p95_ms": 2033.18,
+     "p99_ms": 2036.26,
+     "success_rate": 1.0
+    }
+   },
+   "success_rate": 0.6849
+  },
+  "post": {
+   "n": 0,
+   "ok": 0,
+   "p95_ms": null,
+   "per_endpoint": {},
+   "success_rate": null
+  },
+  "pre": {
+   "n": 27,
+   "ok": 19,
+   "p95_ms": 2031.74,
+   "per_endpoint": {
+    "probe_asset": {
+     "n": 2,
+     "ok": 2,
+     "p50_ms": 486.92,
+     "p95_ms": 486.92,
+     "p99_ms": 486.92,
+     "success_rate": 1.0
+    },
+    "probe_health": {
+     "n": 9,
+     "ok": 9,
+     "p50_ms": 4.64,
+     "p95_ms": 59.9,
+     "p99_ms": 59.9,
+     "success_rate": 1.0
+    },
+    "probe_login": {
+     "n": 8,
+     "ok": 0,
+     "p50_ms": null,
+     "p95_ms": null,
+     "p99_ms": null,
+     "success_rate": 0.0
+    },
+    "probe_stream": {
+     "n": 8,
+     "ok": 8,
+     "p50_ms": 2006.4,
+     "p95_ms": 2031.74,
+     "p99_ms": 2031.74,
+     "success_rate": 1.0
+    }
+   },
+   "success_rate": 0.7037
+  }
+ },
+ "run_id": "2026-12-20T09-22_anchor_http-flood_bg40_r71p5_s0_k7",
+ "scenario": "anchor_http-flood_bg40_r71p5",
+ "seed": 0,
+ "uplink_utilization": {
+  "attack": 0.1997,
+  "post": 0.1167,
+  "pre": 0.2079
+ },
+ "victim_errors_end": "0",
+ "victim_latency_p95_max": 17937.751,
+ "window_deltas": {
+  "attacker_bytes_out": 591100,
+  "attacker_completed": 25700,
+  "attacker_errors": 0,
+  "attacker_sent": 25630,
+  "n_attackers": 10,
+  "victim_bytes_out": 875573440,
+  "victim_counts": {
+   "asset": 167,
+   "health": 582,
+   "login": 26509,
+   "stream": 52
+  },
+  "victim_errors": 0,
+  "window_s": 360.0
+ }
+}

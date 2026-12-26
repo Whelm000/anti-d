@@ -1,0 +1,45 @@
+{
+ "capacity_bps": 100000000.0,
+ "mix": "login:0.55,health:0.35,asset:0.10",
+ "clients": 20,
+ "measured": [
+  {
+   "rate_per_min": 286.0,
+   "seconds": 60.42,
+   "uplink_bytes": 137395920,
+   "utilization": 0.1819,
+   "utilization_metric": 0.1805,
+   "mbps": 18.19
+  },
+  {
+   "rate_per_min": 572.0,
+   "seconds": 60.42,
+   "uplink_bytes": 311488540,
+   "utilization": 0.4124,
+   "utilization_metric": 0.4096,
+   "mbps": 41.24
+  },
+  {
+   "rate_per_min": 857.0,
+   "seconds": 60.41,
+   "uplink_bytes": 463358788,
+   "utilization": 0.6136,
+   "utilization_metric": 0.6056,
+   "mbps": 61.36
+  }
+ ],
+ "picks": {
+  "0.2": {
+   "rate_per_min": 284.0,
+   "predicted_utilization": 0.2
+  },
+  "0.4": {
+   "rate_per_min": 567.9,
+   "predicted_utilization": 0.4
+  },
+  "0.6": {
+   "rate_per_min": 851.9,
+   "predicted_utilization": 0.6
+  }
+ }
+}

@@ -1,0 +1,301 @@
+{
+ "criterion_1_utilization": {
+  "target": 0.4,
+  "pre": [
+   0.3883,
+   0.3883
+  ],
+  "rel_error": [
+   -0.0293,
+   -0.0293
+  ],
+  "passed": true
+ },
+ "criterion_2_p95": {
+  "pooled_attack_p95_ms": [
+   186.9,
+   199.8
+  ],
+  "pooled_attack_rel_diff": 0.0667,
+  "per_endpoint_attack_p95_ms": {
+   "probe_health": [
+    155.1,
+    151.2
+   ],
+   "probe_login": [
+    239.4,
+    275.2
+   ],
+   "probe_asset": [
+    1464.5,
+    1371.8
+   ],
+   "probe_stream": [
+    2091.6,
+    2073.7
+   ]
+  },
+  "per_endpoint_rel_diff": {
+   "probe_health": 0.0255,
+   "probe_login": 0.1391,
+   "probe_asset": 0.0654,
+   "probe_stream": 0.0086
+  },
+  "passed": true
+ },
+ "criterion_3_structure": {
+  "files": [
+   [
+    "collect.log",
+    "counters.csv",
+    "manifest.json",
+    "probe.jsonl",
+    "run_metrics.json",
+    "scores.json"
+   ],
+   [
+    "collect.log",
+    "counters.csv",
+    "manifest.json",
+    "probe.jsonl",
+    "run_metrics.json",
+    "scores.json"
+   ]
+  ],
+  "same_files": true
+ },
+ "runs": [
+  {
+   "run_dir": "runs/2026-12-20T08-22_t2_login_bg40_s17",
+   "lab": "anti-d",
+   "windows": {
+    "pre": {
+     "per_endpoint": {
+      "probe_asset": {
+       "n": 2,
+       "p50": 625.0,
+       "p95": 803.6,
+       "p99": 819.4
+      },
+      "probe_health": {
+       "n": 171,
+       "p50": 5.2,
+       "p95": 87.9,
+       "p99": 181.5
+      },
+      "probe_login": {
+       "n": 39,
+       "p50": 69.3,
+       "p95": 151.5,
+       "p99": 236.4
+      },
+      "probe_stream": {
+       "n": 12,
+       "p50": 2007.3,
+       "p95": 2080.3,
+       "p99": 2094.6
+      }
+     },
+     "pooled_p95": 136.4,
+     "pooled_p99": 275.4,
+     "pooled_n": 212
+    },
+    "attack": {
+     "per_endpoint": {
+      "probe_asset": {
+       "n": 12,
+       "p50": 853.6,
+       "p95": 1464.5,
+       "p99": 1645.8
+      },
+      "probe_health": {
+       "n": 1069,
+       "p50": 5.7,
+       "p95": 155.1,
+       "p99": 253.8
+      },
+      "probe_login": {
+       "n": 243,
+       "p50": 94.3,
+       "p95": 239.4,
+       "p99": 338.6
+      },
+      "probe_stream": {
+       "n": 71,
+       "p50": 2006.6,
+       "p95": 2091.6,
+       "p99": 2113.2
+      }
+     },
+     "pooled_p95": 186.9,
+     "pooled_p99": 401.7,
+     "pooled_n": 1324
+    },
+    "post": {
+     "per_endpoint": {
+      "probe_asset": {
+       "n": 3,
+       "p50": 813.6,
+       "p95": 1668.5,
+       "p99": 1744.4
+      },
+      "probe_health": {
+       "n": 227,
+       "p50": 8.0,
+       "p95": 132.7,
+       "p99": 198.5
+      },
+      "probe_login": {
+       "n": 54,
+       "p50": 121.8,
+       "p95": 233.9,
+       "p99": 241.0
+      },
+      "probe_stream": {
+       "n": 17,
+       "p50": 2019.5,
+       "p95": 2089.4,
+       "p99": 2098.8
+      }
+     },
+     "pooled_p95": 185.4,
+     "pooled_p99": 348.7,
+     "pooled_n": 284
+    }
+   },
+   "uplink_utilization": {
+    "attack": 0.4486,
+    "post": 0.4607,
+    "pre": 0.3883
+   },
+   "capture_integrity": null,
+   "d1_max": 39.8792,
+   "d2_windows": 8,
+   "files": [
+    "collect.log",
+    "counters.csv",
+    "manifest.json",
+    "probe.jsonl",
+    "run_metrics.json",
+    "scores.json"
+   ],
+   "target_utilization": 0.4
+  },
+  {
+   "run_dir": "runs/2026-12-20T08-22_t2_login_bg40_s17_k1",
+   "lab": "anti-d-k1",
+   "windows": {
+    "pre": {
+     "per_endpoint": {
+      "probe_asset": {
+       "n": 2,
+       "p50": 629.1,
+       "p95": 811.3,
+       "p99": 827.5
+      },
+      "probe_health": {
+       "n": 170,
+       "p50": 5.2,
+       "p95": 104.5,
+       "p99": 172.6
+      },
+      "probe_login": {
+       "n": 39,
+       "p50": 72.0,
+       "p95": 164.7,
+       "p99": 231.1
+      },
+      "probe_stream": {
+       "n": 11,
+       "p50": 2006.1,
+       "p95": 2081.3,
+       "p99": 2093.0
+      }
+     },
+     "pooled_p95": 138.9,
+     "pooled_p99": 258.2,
+     "pooled_n": 211
+    },
+    "attack": {
+     "per_endpoint": {
+      "probe_asset": {
+       "n": 12,
+       "p50": 900.5,
+       "p95": 1371.8,
+       "p99": 1609.9
+      },
+      "probe_health": {
+       "n": 1073,
+       "p50": 5.8,
+       "p95": 151.2,
+       "p99": 277.3
+      },
+      "probe_login": {
+       "n": 247,
+       "p50": 98.5,
+       "p95": 275.2,
+       "p99": 318.7
+      },
+      "probe_stream": {
+       "n": 72,
+       "p50": 2006.9,
+       "p95": 2073.7,
+       "p99": 2116.1
+      }
+     },
+     "pooled_p95": 199.8,
+     "pooled_p99": 376.7,
+     "pooled_n": 1332
+    },
+    "post": {
+     "per_endpoint": {
+      "probe_asset": {
+       "n": 3,
+       "p50": 671.4,
+       "p95": 768.5,
+       "p99": 777.1
+      },
+      "probe_health": {
+       "n": 232,
+       "p50": 7.7,
+       "p95": 156.8,
+       "p99": 195.8
+      },
+      "probe_login": {
+       "n": 53,
+       "p50": 132.8,
+       "p95": 219.6,
+       "p99": 281.5
+      },
+      "probe_stream": {
+       "n": 17,
+       "p50": 2028.8,
+       "p95": 2067.5,
+       "p99": 2085.9
+      }
+     },
+     "pooled_p95": 187.2,
+     "pooled_p99": 309.0,
+     "pooled_n": 288
+    }
+   },
+   "uplink_utilization": {
+    "attack": 0.4483,
+    "post": 0.4644,
+    "pre": 0.3883
+   },
+   "capture_integrity": null,
+   "d1_max": 35.4723,
+   "d2_windows": 8,
+   "files": [
+    "collect.log",
+    "counters.csv",
+    "manifest.json",
+    "probe.jsonl",
+    "run_metrics.json",
+    "scores.json"
+   ],
+   "target_utilization": 0.4
+  }
+ ]
+}

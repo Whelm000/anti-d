@@ -1,0 +1,9 @@
+{
+ "case": "pulse_s07",
+ "kind": "pulse",
+ "pcap": "runs/synth/pulse_s07.pcap",
+ "attack_start": 60,
+ "attack_end": 180,
+ "seconds": 240,
+ "frames": 89222
+}

@@ -1,0 +1,26 @@
+# Local environments and caches
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.bak
+*.log
+
+# Credentials and lab state
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+authorized_keys
+.tls/
+clab-*/
+.state.clab.yaml
+
+# New captures, run data and model binaries stay local by default.
+*.pcap
+*.pcapng
+*.pkl
+/runs/
