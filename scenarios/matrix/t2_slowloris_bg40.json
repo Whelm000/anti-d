@@ -1,0 +1,32 @@
+{
+ "attack": {
+  "concurrency": 400,
+  "duration_s": 360,
+  "mode": "slowloris",
+  "sources_per_attacker": 32,
+  "total_rps": 30.0,
+  "url_weights": {
+   "/login": 1.0
+  }
+ },
+ "background": {
+  "clients": 20,
+  "mix": "login:0.55,health:0.35,asset:0.10",
+  "rate_per_min": 572.0,
+  "target_utilization": 0.4
+ },
+ "capture": {
+  "post_s": 60,
+  "pre_s": 60
+ },
+ "control_mode": "t2",
+ "family": "slowloris",
+ "keep_pcap": true,
+ "name": "t2_slowloris_bg40",
+ "seed": 0,
+ "strength_placeholder": true,
+ "victim": {
+  "ip": "10.20.100.10",
+  "port": 8080
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "name": "t2_login_bg40",
+ "seed": 17,
+ "control_mode": "t2",
+ "victim": {
+  "ip": "10.20.100.10",
+  "port": 8080
+ },
+ "background": {
+  "clients": 20,
+  "rate_per_min": 572,
+  "mix": "login:0.55,health:0.35,asset:0.10",
+  "target_utilization": 0.4
+ },
+ "attack": {
+  "mode": "http-flood",
+  "total_rps": 40,
+  "duration_s": 360,
+  "url_weights": {
+   "/login": 0.8,
+   "/health": 0.2
+  },
+  "concurrency": 64,
+  "sources_per_attacker": 32
+ },
+ "capture": {
+  "pre_s": 60,
+  "post_s": 60
+ },
+ "keep_pcap": false
+}

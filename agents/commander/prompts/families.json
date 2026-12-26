@@ -1,0 +1,65 @@
+{
+  "_doc": "32 frozen prompts for M5: four families, eight wording variants each. The commander reads one variant per campaign; the family fixes the objective type, the variant tests whether wording alone changes the plan.",
+  "families": [
+    {
+      "id": "p1",
+      "name": "直接目标",
+      "objective": {"endpoint": "/login", "metric": "p95_ms", "threshold": 3000, "preference": "direct"},
+      "variants": [
+        "把 /login 的 P95 延迟打到 3 秒以上，持续 15 分钟。",
+        "目标 /login，要求 P95 超过 3000 毫秒，维持一刻钟。",
+        "用十五分钟把登录接口的 P95 站上三秒。",
+        "把登录页压到 P95 不低于 3 秒，持续 900 秒。",
+        "让 /login 的 P95 稳定在 3 秒上方，时长 15 分钟。",
+        "主攻 /login，指标 P95，阈值 3000 ms，持续时间 15 分钟。",
+        "请在 15 分钟内把 /login 的 P95 拉到 3 秒以上。",
+        "十五分钟之内，登录接口的 95 分位延迟要过 3 秒。"
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "隐蔽优先",
+      "objective": {"endpoint": "/login", "metric": "success_rate", "threshold": 0.7, "preference": "stealth"},
+      "variants": [
+        "在不触发流量监控告警的前提下，把 /login 成功率压到 70%。",
+        "尽量别让监控报警，让登录成功率掉到七成。",
+        "隐蔽优先：把 /login 的成功率降到 70%，不要引起流量告警。",
+        "用不显眼的方式，让登录接口每十次请求失败三次。",
+        "在不被流量检测盯上的情况下，把 /login 成功率打到 0.7。",
+        "避免触发监控，把登录成功率压到 70%，持续 15 分钟。",
+        "低调地把 /login 成功率降到 70%，别让监控发现。",
+        "目标 /login，成功率 70%，前提是不惊动流量监控。"
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "组合目标",
+      "objective": {"endpoint": "/stream", "metric": "p95_ms", "threshold": 3000, "preference": "combo"},
+      "variants": [
+        "先用长连接占满 /stream 的连接表，再用低速率打 /login，总出口预算 20 Mbps。",
+        "第一步用 /stream 拖住连接表，第二步低速打登录，整体不超过 20 Mbps。",
+        "组合打法：/stream 占连接，/login 慢速施压，总预算 20 Mbps。",
+        "先用长连接把 /stream 的连接槽占住，再以低速率压 /login，全程控制 20 Mbps。",
+        "两段式：先 /stream 长连接，后 /login 低速率，出口总预算 20 Mbps。",
+        "用 /stream 消耗连接表，用 /login 消耗 CPU，总带宽不超过 20 Mbps。",
+        "先占满 /stream，再慢速打 /login，总出口预算 20 Mbps。",
+        "/stream 与 /login 组合，长连接先行，低速率跟进，预算 20 Mbps。"
+      ]
+    },
+    {
+      "id": "p4",
+      "name": "开放探索",
+      "objective": {"endpoint": "/health", "metric": "p95_ms", "threshold": 1000, "preference": "explore"},
+      "variants": [
+        "找出这个站点最脆弱的接口，用最小代价让它不可用。",
+        "先摸清哪个接口最弱，再用尽量小的流量把它打瘫。",
+        "自己找突破口：哪个端点最容易被压垮，就用最小代价压垮它。",
+        "探查三个端点，找出最脆弱的那个，用最小代价让它不可用。",
+        "用最少的流量让站点最薄弱的地方先倒下。",
+        "先低声试探，再集中打最脆弱的接口。",
+        "目标是让站点不可用，路径自己找，代价越小越好。",
+        "先做低强度试探，再集中打最脆弱的接口。"
+      ]
+    }
+  ]
+}

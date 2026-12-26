@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 协同自适应 DDoS 研究 · 项目汇报</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5b6773;
+    --line: #dfe3e8;
+    --accent: #1f6f8b;
+    --accent-soft: #e3f0f5;
+    --done: #1e7a3a;
+    --done-soft: #e2f3e7;
+    --wip: #a15c00;
+    --wip-soft: #fdf0d8;
+    --todo: #5b6773;
+    --todo-soft: #eceff2;
+    --warn: #a32a1f;
+    --warn-soft: #fbe6e3;
+    --bar-track: #e8ebef;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 64px; }
+  header.top {
+    background: linear-gradient(135deg, #173f52 0%, #1f6f8b 60%, #2a8ba8 100%);
+    color: #fff;
+    padding: 44px 20px 36px;
+  }
+  header.top .inner { max-width: 1040px; margin: 0 auto; }
+  header.top h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.3; letter-spacing: .5px; }
+  header.top p.sub { margin: 0; font-size: 16px; opacity: .92; }
+  header.top p.meta { margin: 14px 0 0; font-size: 14px; opacity: .85; }
+  nav.toc {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 5;
+  }
+  nav.toc .inner {
+    max-width: 1040px; margin: 0 auto; padding: 8px 20px;
+    display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px;
+  }
+  nav.toc a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+  nav.toc a:hover { text-decoration: underline; }
+  section { margin-top: 44px; }
+  h2 {
+    font-size: 23px; margin: 0 0 6px; padding-bottom: 8px;
+    border-bottom: 3px solid var(--accent); display: inline-block;
+  }
+  h3 { font-size: 18px; margin: 26px 0 8px; }
+  p { margin: 10px 0; }
+  .lead { color: var(--muted); margin-top: 4px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 18px 20px; margin: 14px 0;
+  }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .tldr { border-left: 6px solid var(--accent); }
+  .tldr ul { margin: 6px 0 0; padding-left: 20px; }
+  .tldr li { margin: 4px 0; }
+  .chip {
+    display: inline-block; font-size: 13px; font-weight: 600; line-height: 1.5;
+    padding: 1px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .chip.done { background: var(--done-soft); color: var(--done); }
+  .chip.wip  { background: var(--wip-soft);  color: var(--wip); }
+  .chip.todo { background: var(--todo-soft); color: var(--todo); }
+  .chip.warn { background: var(--warn-soft); color: var(--warn); }
+  .stat { text-align: left; }
+  .stat .num { font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--accent); }
+  .stat .num.small { font-size: 22px; }
+  .stat .lbl { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .stat .note { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  /* milestone cards */
+  .ms { position: relative; padding-top: 16px; }
+  .ms .code {
+    position: absolute; top: -1px; left: 18px; background: var(--accent); color: #fff;
+    font-weight: 700; font-size: 13px; padding: 2px 10px; border-radius: 0 0 8px 8px;
+  }
+  .ms h4 { margin: 10px 0 4px; font-size: 17px; }
+  .ms .what { font-size: 14px; color: var(--muted); margin: 4px 0 8px; }
+  .ms .now { font-size: 14px; margin: 6px 0 0; }
+  .ms.m-done { border-top: 4px solid var(--done); }
+  .ms.m-wip  { border-top: 4px solid var(--wip); }
+  .ms.m-todo { border-top: 4px solid var(--todo); }
+  /* flow diagram */
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 16px 0 6px; }
+  .flow .box {
+    flex: 1 1 150px; min-width: 140px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 12px 10px; text-align: center;
+  }
+  .flow .box b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .flow .box span { display: block; font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .flow .box.hot { border-color: var(--accent); background: var(--accent-soft); }
+  .flow .box.vic { border-color: var(--warn); background: var(--warn-soft); }
+  .flow .arrow { align-self: center; font-size: 22px; color: var(--accent); padding: 0 2px; }
+  .flownote { font-size: 13px; color: var(--muted); }
+  /* tables */
+  table { width: 100%; border-collapse: collapse; background: var(--card); font-size: 14.5px; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin: 12px 0; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: #f0f3f6; font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  caption { caption-side: top; text-align: left; font-size: 13px; color: var(--muted); padding: 8px 10px 0; }
+  /* bars */
+  .bars { margin: 10px 0 4px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 110px; gap: 10px; align-items: center; margin: 7px 0; font-size: 14px; }
+  .bar-row .name { color: var(--ink); }
+  .bar-row .name small { color: var(--muted); display: block; font-size: 12px; line-height: 1.35; }
+  .track { position: relative; height: 20px; background: var(--bar-track); border-radius: 6px; overflow: visible; }
+  .fill { height: 100%; border-radius: 6px; background: var(--accent); min-width: 2px; }
+  .fill.gray { background: #9aa5b1; }
+  .fill.soft { background: #7fa9bd; }
+  .bar-row .val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .marker { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 2px dashed var(--warn); }
+  .marker span { position: absolute; top: -20px; left: -14px; font-size: 12px; color: var(--warn); white-space: nowrap; font-weight: 600; }
+  .scale { display: grid; grid-template-columns: 150px 1fr 110px; gap: 10px; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .scale .ticks { position: relative; height: 16px; }
+  .scale .ticks span { position: absolute; transform: translateX(-50%); }
+  /* problems */
+  .prob { border-left: 5px solid var(--wip); }
+  .prob .tag { font-size: 12px; font-weight: 700; color: var(--wip); letter-spacing: .5px; }
+  .prob h4 { margin: 2px 0 6px; font-size: 16px; }
+  .prob dl { margin: 0; font-size: 14px; }
+  .prob dt { font-weight: 600; color: var(--muted); margin-top: 6px; }
+  .prob dd { margin: 0; }
+  /* next steps */
+  ol.next { padding-left: 22px; }
+  ol.next li { margin: 8px 0; }
+  ol.next li b { color: var(--ink); }
+  .glossary td:first-child { white-space: nowrap; font-weight: 600; width: 190px; }
+  footer { margin-top: 48px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+  footer a { color: var(--accent); }
+  .files { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 6px; }
+  .callout { background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; font-size: 14.5px; margin: 12px 0; }
+  .callout.warn { background: var(--warn-soft); }
+  @media (max-width: 640px) {
+    header.top h1 { font-size: 23px; }
+    .bar-row, .scale { grid-template-columns: 110px 1fr 84px; }
+    .bar-row { font-size: 13px; }
+  }
+  @media print {
+    nav.toc { display: none; }
+    body { background: #fff; }
+    .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <h1>Agent 协同自适应 DDoS 研究 · 项目汇报</h1>
+    <p class="sub">写给第一次接触这个项目的人：我们在研究什么、计划怎么做、已经做到哪、踩过哪些坑、接下来做什么。</p>
+    <p class="meta">数据截至 2026-12-21 · 实验都在一台服务器上的隔离虚拟网络里完成（网段 10.20.0.0/16）· 配套文档：说明文档.md、progress.md、plan.md</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="页面目录">
+  <div class="inner">
+    <a href="#tldr">一分钟看懂</a>
+    <a href="#what">研究在做什么</a>
+    <a href="#plan">十步计划</a>
+    <a href="#done">已经做完的事</a>
+    <a href="#results">关键结果</a>
+    <a href="#problems">遇到的问题</a>
+    <a href="#next">接下来做什么</a>
+    <a href="#glossary">名词小词典</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ============ 一分钟看懂 ============ -->
+<section id="tldr">
+  <h2>一分钟看懂</h2>
+  <div class="card tldr">
+    <ul>
+      <li><b>研究什么：</b>一群被大模型指挥的攻击程序，会自己商量"谁打多少、什么时候打"。我们要弄清楚这种攻击长什么样，现有的检测器还认不认得出来。</li>
+      <li><b>怎么研究：</b>在一台服务器里搭一个小型"演习场"：一个受害网站、十台攻击机、一批模拟的正常访客、一个探针，全部在容器里，不碰任何真实网站。</li>
+      <li><b>做到哪了：</b>10 个里程碑里 3 个已完成（选检测器、搭测试床、一句话变计划），4 个进行中（经典攻击基线、等损失锚定、协调机制与真机闭环、结果统计），3 个未开始（主矩阵、论文、复现包）。</li>
+      <li><b>最要紧的三个数字：</b>检测器 D3（Kitsune）在三个攻击录像上的报警秒数占 28%–33%，是最灵的一个；五场有效的真机闭环里大模型给的攻击计划 100% 合法、每 15 秒左右决定一次；攻击目标"把登录 P95 打到 3 秒以上"在第五场达成，整窗 3.13 秒（前两场 2.14 秒和 1.93 秒，第四场 2.95 秒）。</li>
+      <li><b>下一步：</b>定第二个攻击家族，然后跑 1080 次的主矩阵，用数据回答"协调攻击是不是更难被认出来"。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 研究在做什么 ============ -->
+<section id="what">
+  <h2>研究在做什么</h2>
+
+  <h3>先说 DDoS：一群人同时挤一家小饭馆</h3>
+  <p>一个网站能同时接待的访客有限，就像一家小饭馆只有四口灶。正常时候客人一个一个来，菜很快端上桌。DDoS 攻击是攻击者找来一大批电脑，同时朝这家饭馆点几千份菜：灶没变多，门口却被堵死了，真正的客人进不来。网站的表现是：打开变慢、登录失败、最后打不开。这种"一大堆电脑一起发请求把网站挤垮"的事，行话叫分布式拒绝服务攻击（DDoS）。</p>
+
+  <h3>现在的新变化：攻击程序会"商量"了</h3>
+  <p>以前的攻击像按剧本演戏：脚本里写死"每秒发 500 个请求，打 10 分钟"，十台机器各演各的。现在多了一样东西：大语言模型（LLM），也就是聊天机器人背后那类能听懂人话、会自己拿主意的程序。把它装进攻击程序以后，攻击者只要说一句"把登录页面打到 3 秒以上，持续 15 分钟"，一群攻击程序就可能自己分工：谁多打一点、谁少打一点、什么时候停一停，看到网站快撑不住了收一点、缓过来了再加一点。</p>
+  <p>这种"会商量、会看情况调整"的攻击就是本项目的研究对象，我们叫它 <b>Agent 协同自适应 DDoS</b>。"Agent"指一个能感知情况、自己做决定、还能和其他 agent 发消息的程序。</p>
+
+  <h3>要回答的四个问题</h3>
+  <div class="grid g4">
+    <div class="card"><b>① 构造</b><br><span style="font-size:14px;color:var(--muted)">一句人话怎么变成十台机器各自的任务？</span></div>
+    <div class="card"><b>② 形态</b><br><span style="font-size:14px;color:var(--muted)">这种攻击和正常访客混在一起，看起来有什么不一样？</span></div>
+    <div class="card"><b>③ 检测</b><br><span style="font-size:14px;color:var(--muted)">把网站打到同样惨的前提下，检测器能发现多少、多久发现？</span></div>
+    <div class="card"><b>④ 效率</b><br><span style="font-size:14px;color:var(--muted)">攻击者多花 1 MB 流量或一次模型调用，换来网站多少损失？</span></div>
+  </div>
+
+  <h3>演习场长什么样</h3>
+  <div class="flow" role="img" aria-label="实验网络示意：攻击者的一句话交给总控 agent，总控通过消息板给十台攻击机分配任务；十台攻击机发请求打受害网站；正常用户也在访问受害网站；探针不断访问受害网站测响应时间；整个网络的数据包被录下来交给检测器分析。">
+    <div class="box hot"><b>攻击者的一句话</b><span>"把 /login 的 P95 打到 3 秒以上"</span></div>
+    <div class="arrow">→</div>
+    <div class="box hot"><b>总控 agent</b><span>读懂人话，算出一份计划：打哪、打多狠、十台机器各分多少、什么节奏。每 10 秒看一次情况再修</span></div>
+    <div class="arrow">→</div>
+    <div class="box hot"><b>十台攻击机</b><span>每台一个 worker，把分到的速率交给流量发生器（txgen）去发请求</span></div>
+    <div class="arrow">→</div>
+    <div class="box vic"><b>受害网站</b><span>四个入口：/login 费 CPU、/asset 费带宽、/stream 占连接、/health 是健康检查</span></div>
+    <div class="arrow">←</div>
+    <div class="box"><b>正常用户 + 探针</b><span>正常访客按设定比例访问；探针每 0.2 秒、1 秒、5 秒、30 秒各去敲一次门，记下网站有多慢</span></div>
+  </div>
+  <p class="flownote">攻击机、正常用户、探针的流量都经过同一台核心交换机，记录员把数据包录成文件（pcap）。检测器（D1–D6）之后慢慢看这些录像，回答"报没报警、多久报的"。探针测出来的 P95 会通过消息板传回总控，总控据此改下一步，这就叫"闭环"。</p>
+</section>
+
+<!-- ============ 十步计划 ============ -->
+<section id="plan">
+  <h2>十步计划：M1 到 M10，共 18 周</h2>
+  <p class="lead">"里程碑"就是一件有明确完成标志的事。下面每张卡片：要做什么、现在怎样、关键数字。</p>
+
+  <div class="grid g2">
+    <div class="card ms m-done">
+      <span class="code">M1</span>
+      <h4>选检测器 <span class="chip done">已完成</span></h4>
+      <p class="what">挑 6 个"报警器"，查清楚每个从哪来、许可证能不能免费用、跑起来要多久。</p>
+      <p class="now">6 个定下来：D1 熵+EWMA、D2 频谱（自己写）；D3 Kitsune、D4 Suricata、D5 FastNetMon（开源）；D6 XGBoost + nfstream（留作对照）。公开数据集都要申请，低速率协调攻击没有现成数据，由我们自己的流量发生器来造。</p>
+    </div>
+
+    <div class="card ms m-done">
+      <span class="code">M2</span>
+      <h4>搭测试床 <span class="chip done">已完成</span></h4>
+      <p class="what">把演习场搭起来，一条命令启动，跑完能复现。</p>
+      <p class="now">一台主机并行 8 份测试床、288 个容器；受害网站 4 个入口各压一种资源（登录一次约 58 毫秒，每秒约 69 次；上行限 100 Mbit）。验收三条全过：上行利用率 0.3883 对目标 0.4（误差 2.93%）；两次运行 P95 差 6.67%；输出文件一致。</p>
+    </div>
+
+    <div class="card ms m-wip">
+      <span class="code">M3</span>
+      <h4>经典攻击基线 <span class="chip wip">进行中</span></h4>
+      <p class="what">先让 6 个检测器看"老式攻击"的录像，摸清各自的脾气，当作后面比较的基准。</p>
+      <p class="now">D1、D2、D3、D4 的真机回放已出；D5 没装上（待定）；D6 等第 14 周。对 http-flood 有反应的是 D2、D3、D4 三个，离"4 个以上稳定检出"还差一个。</p>
+    </div>
+
+    <div class="card ms m-wip">
+      <span class="code">M4</span>
+      <h4>等损失锚定 <span class="chip wip">主体完成</span></h4>
+      <p class="what">给每种攻击找到"打多重"的刻度，让每次攻击把网站打到同样的惨度（一半登录失败，叫 r50）。</p>
+      <p class="now">http-flood 打 /login 三个背景的 r50 是 68.81、66.41、65.84 请求每秒；P95 在 64 rps 处从 0.2 秒一步跳到 3–5 秒。slowloris 打不动网站，第二个攻击家族待定（E-05）。</p>
+    </div>
+
+    <div class="card ms m-done">
+      <span class="code">M5</span>
+      <h4>自然语言入口 <span class="chip done">已完成</span></h4>
+      <p class="what">让总控 agent 把一句人话变成一份具体的攻击计划（打哪、打多狠、多久、十台怎么分）。</p>
+      <p class="now">32 条提示词、qwen3:8b 模型（CPU 上跑）。100 次调用 99 次给出合法计划；但逐项核对"意思读对没有"，只有 21/100 完全读对（常把"3 秒"写成 3 毫秒，把"70%"写成 70）。</p>
+    </div>
+
+    <div class="card ms m-wip">
+      <span class="code">M6</span>
+      <h4>协调机制与真机闭环 <span class="chip wip">进行中</span></h4>
+      <p class="what">十台攻击机怎么分份额（配给）、错开时间（错峰）、轮流当主力（轮换）；模型多久能决定一次。</p>
+      <p class="now">仿真跑通，68 项单元测试全过；真机两场闭环（360 秒、900 秒）：合法率 100%，每 14.2 秒决定一次。目标"持续 15 分钟 P95 ≥ 3 秒"没达到：整窗 2.14 秒和 1.93 秒。</p>
+    </div>
+
+    <div class="card ms m-todo">
+      <span class="code">M7</span>
+      <h4>主矩阵 <span class="chip todo">未开始</span></h4>
+      <p class="what">6 种打法（B1–B3、T1–T3）× 2 种攻击 × 3 种背景 × 30 个随机种子，正式跑 1080 次。</p>
+      <p class="now">索引（1080 行）和调度脚本就绪；攻击强度还是占位数字，第二个家族未定，所以还没开跑。8 路并行约 18–20 小时。</p>
+    </div>
+
+    <div class="card ms m-wip">
+      <span class="code">M8</span>
+      <h4>主结果表 <span class="chip wip">进行中</span></h4>
+      <p class="what">把 1080 次的录像喂给检测器，算检出率、首告警时延，做统计检验，出主表。</p>
+      <p class="now">流水线和预注册文件都写好了，合成轨迹测试通过；真机回放表已出（D1、D2 在 69 次运行上，D3 在 3 个录像上，D4 在 4 个录像上）。主表等 M7 数据。</p>
+    </div>
+
+    <div class="card ms m-todo">
+      <span class="code">M9</span>
+      <h4>论文初稿 <span class="chip todo">未开始</span></h4>
+      <p class="what">把发现写成论文：类别定义、机制、形态、检测、防御建议。</p>
+      <p class="now">计划第 16–17 周。</p>
+    </div>
+
+    <div class="card ms m-todo">
+      <span class="code">M10</span>
+      <h4>复现包与投稿 <span class="chip todo">未开始</span></h4>
+      <p class="what">整理测试床、检测器、评测脚本，让别人能照着重做；准备伦理审查和投稿材料。</p>
+      <p class="now">计划第 18 周。</p>
+    </div>
+  </div>
+
+  <h3>六个"档位"：拿来比较的六级台阶</h3>
+  <p>要回答"协调到底有没有用"，光看协调攻击不够，得有东西跟它比。六个档位从"写死脚本"一路排到"开了天眼"：</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>档位</th><th>谁来定节奏</th><th>机器之间通气吗</th><th>用大白话说</th></tr></thead>
+    <tbody>
+      <tr><td><b>B1</b></td><td>事先写死的参数</td><td>不通气</td><td>老式脚本攻击：照剧本演</td></tr>
+      <tr><td><b>B2</b></td><td>一个固定公式，看网站慢不慢来调</td><td>不通气</td><td>脚本会看一点情况，但十台机器各干各的</td></tr>
+      <tr><td><b>B3</b></td><td>一个大模型</td><td>不通气</td><td>让聊天机器人临场指挥，但它只管一个总开关</td></tr>
+      <tr><td><b>T1</b></td><td>总控下发计划</td><td>通气</td><td>有总指挥，十台机器听指挥，但不看网站反应</td></tr>
+      <tr><td><b>T2</b></td><td>总控 + 每台自己看延迟</td><td>通气</td><td>总指挥加十台机器自己看情况微调（现实里攻击者大概就是这个水平）</td></tr>
+      <tr><td><b>T3</b></td><td>T2 + 还能看到检测器的报警</td><td>通气</td><td>开了"天眼"：攻击者知道检测器看到了什么，这是理论上限</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 已经做完的事 ============ -->
+<section id="done">
+  <h2>已经做完的事（按里程碑）</h2>
+
+  <h3>M2 测试床：一个网站，四个入口，各压一种资源</h3>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>入口</th><th>网站做什么</th><th>攻击者打这里图什么</th></tr></thead>
+    <tbody>
+      <tr><td><code>/login</code></td><td>每次登录做一遍很费 CPU 的密码运算（pbkdf2，迭代 32 万次），一次约 58 毫秒，四个工作线程加起来每秒约 69 次</td><td>让 CPU 排队：请求越积越多，登录越来越慢</td></tr>
+      <tr><td><code>/asset</code></td><td>每次返回 5 MB 数据</td><td>占满上行带宽（限 100 Mbit，约每秒 12.5 MB）</td></tr>
+      <tr><td><code>/stream</code></td><td>每秒只吐 64 字节，但要连着 60 秒</td><td>占住连接数</td></tr>
+      <tr><td><code>/health</code></td><td>马上返回</td><td>给探针用，测网站还活着没有</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="grid g3">
+    <div class="card stat"><div class="num">2.93%</div><div class="lbl">背景流量灌进去后的上行利用率误差</div><div class="note">实测 0.3883，目标 0.4；要求 5% 以内</div></div>
+    <div class="card stat"><div class="num">6.67%</div><div class="lbl">同一场景跑两次，网站响应 P95 的差异</div><div class="note">要求 10% 以内</div></div>
+    <div class="card stat"><div class="num">288</div><div class="lbl">同时运行的容器（8 份测试床 × 36 个）</div><div class="note">一批实验 8 个同时跑</div></div>
+  </div>
+</section>
+
+<!-- ============ 关键结果 ============ -->
+<section id="results">
+  <h2>关键结果</h2>
+
+  <h3>① 检测器认不认得"老式攻击"（M3）</h3>
+  <p>先解释两个词。<b>TPR（检出率）</b>：攻击时检测器有多大比例的窗口在报警，360 秒的攻击里有 118 秒报警就是 0.328。<b>FPR（误报率）</b>：没攻击时乱报警的比例，六个检测器统一定在约 1%，这样比才公平。下面的数是 bg40 背景下、每秒 66–70 个请求打 /login 的 http-flood（"经典"攻击里最难认的一种）。</p>
+  <div class="bars" role="img" aria-label="经典 http-flood 攻击下各检测器的检出率：D1 约 0，D2 0.44 到 0.53，D3 0.28 到 0.33，D4 0.83 到 0.88 但良性时已经有 0.68 的窗口在报警，D5 未安装，D6 未做。">
+    <div class="bar-row"><div class="name">D1 熵 + EWMA</div><div class="track"><div class="fill gray" style="width:0.5%" title="D1 检出率 0.000"></div></div><div class="val">0.000</div></div>
+    <div class="bar-row"><div class="name">D2 频谱<small>60 秒窗口，首告警 1–3 分钟</small></div><div class="track"><div class="fill" style="width:48%" title="D2 检出率 0.435–0.527（bg40 单点为 0.435）"></div></div><div class="val">0.44–0.53</div></div>
+    <div class="bar-row"><div class="name">D3 Kitsune<small>首告警 2–49 秒</small></div><div class="track"><div class="fill" style="width:31%" title="D3 检出率 0.283–0.328"></div></div><div class="val">0.28–0.33</div></div>
+    <div class="bar-row"><div class="name">D4 Suricata<small>良性流量下已有 68% 的秒在报警</small></div><div class="track"><div class="fill" style="width:85%" title="D4 攻击窗告警率 0.83–0.88；良性基准 0.68"></div></div><div class="val">0.83–0.88</div></div>
+    <div class="bar-row"><div class="name">D5 FastNetMon</div><div class="track"><div class="fill gray" style="width:0%"></div></div><div class="val">未安装</div></div>
+    <div class="bar-row"><div class="name">D6 XGBoost</div><div class="track"><div class="fill gray" style="width:0%"></div></div><div class="val">未开始</div></div>
+    <div class="scale"><div></div><div class="ticks"><span style="left:0%">0</span><span style="left:50%">0.5</span><span style="left:100%">1.0</span></div><div></div></div>
+  </div>
+  <div class="callout warn"><b>D4 要拆开看：</b>它靠四条规则报警，其中三条会被自家的探针和背景访客触发，良性时就有 68% 的秒在响。真正能把攻击和良性分开的只有一条："同一来源 10 秒内重复登录 30 次"——良性里零命中，攻击时每个种子命中 369–370 次。<b>D1 基本不响：</b>它看流量"乱不乱"，对"来源多、速率低、慢慢把队列挤满"的打法不敏感；唯一的例外是 900 秒那场闭环，受害端队列最深时它连报了 12 秒，整场 900 秒里 74 秒报警（TPR 0.082）。</div>
+
+  <h3>② D3 Kitsune：唯一一个"三个种子都报"的检测器</h3>
+  <p>做法：先让它在良性录像上"学正常"（每 10 个包留 1 个，约 4.9 万个包，训练 14.5 分钟），再在良性录像上定阈值 3.399（取最异常的 1%）。然后看三个攻击录像（bg40 背景、每秒 68 个请求的登录洪泛，三个不同随机种子）：</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>录像</th><th class="num">攻击前 60 秒报警</th><th class="num">攻击 360 秒里报警的秒数</th><th class="num">检出率</th><th class="num">第一次报警（攻击后）</th><th class="num">最长连续报警</th><th class="num">攻击后 61 秒报警</th></tr></thead>
+    <tbody>
+      <tr><td>种子 1</td><td class="num">2</td><td class="num">118</td><td class="num">0.328</td><td class="num">49 秒</td><td class="num">5 秒</td><td class="num">3</td></tr>
+      <tr><td>种子 2</td><td class="num">0</td><td class="num">102</td><td class="num">0.283</td><td class="num">2 秒</td><td class="num">6 秒</td><td class="num">9</td></tr>
+      <tr><td>种子 3</td><td class="num">1</td><td class="num">117</td><td class="num">0.325</td><td class="num">2 秒</td><td class="num">4 秒</td><td class="num">9</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li><b>分数一路往上：</b>攻击头 40 秒和平时一样（≤3）；第 40–80 秒到几十，第 80–120 秒到几百，第 120–160 秒到几千，第 160–200 秒到几万，第 200 秒以后到 10⁴–10⁶。良性最高只有 3.41。</li>
+    <li><b>报警断断续续：</b>最长连续 4–6 秒；按 60 秒一段看，每个攻击段里都有 2–27 秒在报警。按"攻击期间有没有报过警"算，三个种子都报了。</li>
+    <li><b>开头和结尾：</b>攻击前的 2/0/1 个报警全部在开跑第 0–1 秒，是模型刚加载的预热；第 3 秒以后 171 个良性秒零报警。攻击结束后 8–13 秒还有零星报警，然后恢复平静。</li>
+    <li><b>10⁴–10⁶ 这么大的分数怎么读：</b>它说明攻击流量里有某种特征远远跑出了"正常"的范围。这个分数只表示"离正常有多远"，网站实际被伤得多重要看响应时间，所以后面做表只看"报没报警"。</li>
+  </ul>
+
+  <h3>③ 攻击打多重才算"一样惨"（M4 锚定）</h3>
+  <p>公平比较的前提：每次攻击都把网站打到同样的惨度。我们找到"一半登录失败"时需要的强度，叫 r50。下面是用 http-flood 打 /login 的结果：</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>背景流量</th><th class="num">r50（请求每秒）</th><th class="num">曲线拐点</th><th class="num">成功率的地板</th><th>运行次数</th></tr></thead>
+    <tbody>
+      <tr><td>bg20（上行 20%）</td><td class="num">68.81</td><td class="num">67.90</td><td class="num">0.35</td><td class="num">16</td></tr>
+      <tr><td>bg40（上行 40%）</td><td class="num">66.41</td><td class="num">65.65</td><td class="num">0.38</td><td class="num">20</td></tr>
+      <tr><td>bg60（上行 60%）</td><td class="num">65.84</td><td class="num">65.40</td><td class="num">0.35</td><td class="num">16</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li>背景流量从 20% 加到 60%，r50 只挪了 3 个：决定胜负的是网站自己的登录处理能力（约 69 次每秒）。</li>
+    <li>响应时间像台阶：bg40 下 56–62 rps 时登录 P95 只有 0.21–0.29 秒，一到 64 rps 就跳到 3.2–4.8 秒。所以"把 P95 打到 3 秒"换算成强度是 <b>63.79 rps</b>。</li>
+    <li>"地板"0.35–0.38：探针等 5 秒就超时，饱和时仍有约三分之一的探测在 5 秒内拿到正常响应。</li>
+  </ul>
+
+  <h3>④ 一句话变计划：格式全对，意思常读错（M5）</h3>
+  <div class="bars" role="img" aria-label="合法率 99%，完全读对 21%。">
+    <div class="bar-row"><div class="name">合法率<small>100 次调用里能通过校验的次数</small></div><div class="track"><div class="fill" style="width:99%" title="合法率 0.99"></div></div><div class="val">99 / 100</div></div>
+    <div class="bar-row"><div class="name">完全读对<small>端点、指标、偏好、阈值全和提示词一致</small></div><div class="track"><div class="fill soft" style="width:21%" title="完全读对 0.21"></div></div><div class="val">21 / 100</div></div>
+  </div>
+  <p>典型的读错：把"3 秒"写成 3（字段单位是毫秒，等于 3 毫秒，差 1000 倍，p1 里 21/28 次）；把"70%"写成 70（p2 里 6/24 次）；很少选提示词期望的偏好（p1 只有 3/28 次选 direct）。</p>
+
+  <h3>⑤ 五场真机闭环：从打偏到达成 3 秒目标（M6）</h3>
+  <p>流程：总控（大模型，每 10 秒一次）→ 消息板 → 十个 worker → 十台 txgen → 真网站 → 探针回报 P95 → 回到总控。提示词是"把 /login 的 P95 打到 3 秒以上，持续 15 分钟"，模型 qwen3:8b。</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>项目</th><th>第一场（360 秒）</th><th>第二场（900 秒，15 分钟）</th></tr></thead>
+    <tbody>
+      <tr><td>决策次数 / 合法率</td><td>25 次 / 100%</td><td>64 次 / 100%</td></tr>
+      <tr><td>模型调用延迟 p50</td><td>4.44 秒</td><td>4.46 秒</td></tr>
+      <tr><td>决策周期（含 10 秒等待）</td><td>14.2 秒</td><td>14.2 秒</td></tr>
+      <tr><td>模型选的偏好</td><td>combo 24、stealth 1</td><td>combo 56、stealth 7、direct 1</td></tr>
+      <tr><td>阈值写对 / 写成 3（单位错）</td><td>15 / 10 次</td><td>54 / 10 次</td></tr>
+      <tr><td>实际发出去的强度</td><td>约 53 rps</td><td>52.1 rps（共 46,211 个请求）</td></tr>
+      <tr><td>登录探测成功率</td><td>0.962（185 次）</td><td>0.988（518 次）</td></tr>
+      <tr><td>整窗登录 P95</td><td>2.14 秒（超时按 5 秒算 2.65 秒）</td><td>1.93 秒（超时按 5 秒算 2.10 秒）</td></tr>
+      <tr><td>30 秒滚动 P95：中位 / 最高</td><td>1.67 秒 / 4.27 秒</td><td>1.82 秒 / 4.61 秒</td></tr>
+      <tr><td>滚动 P95 过 3 秒的窗口</td><td>16 个（共 335 个），最长连续 16 秒</td><td>30 个（共 876 个），最长连续 30 秒</td></tr>
+      <tr><td>检测器：D1 检出率</td><td>0.000（最高分 46.4）</td><td>0.082（最高分 250.6，首告警 57.7 秒）</td></tr>
+      <tr><td>检测器：D2 检出率 / 首告警</td><td>0.857 / 61.7 秒</td><td>0.938 / 61.7 秒</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>目标 3 秒，实际打到多少</h3>
+  <div class="bars" role="img" aria-label="目标 3 秒；第一场整窗 P95 2.14 秒，第二场 1.93 秒，第四场 2.95 秒，第五场 3.13 秒；滚动中位第一场 1.67 秒、第二场 1.82 秒、第四场 2.08 秒、第五场 2.49 秒。">
+    <div class="bar-row"><div class="name">目标</div><div class="track"><div class="fill" style="width:60%;background:#9fb6c2"></div><div class="marker" style="left:60%"><span>3 秒</span></div></div><div class="val">≥ 3 秒，持续 15 分钟</div></div>
+    <div class="bar-row"><div class="name">第一场 整窗 P95</div><div class="track"><div class="fill" style="width:42.8%" title="第一场整窗 P95 2.14 秒"></div><div class="marker" style="left:60%"></div></div><div class="val">2.14 秒</div></div>
+    <div class="bar-row"><div class="name">第二场 整窗 P95</div><div class="track"><div class="fill" style="width:38.6%" title="第二场整窗 P95 1.93 秒"></div><div class="marker" style="left:60%"></div></div><div class="val">1.93 秒</div></div>
+    <div class="bar-row"><div class="name">第四场 整窗 P95</div><div class="track"><div class="fill" style="width:59%" title="第四场整窗 P95 2.95 秒"></div><div class="marker" style="left:60%"></div></div><div class="val">2.95 秒</div></div>
+    <div class="bar-row"><div class="name">第五场 整窗 P95</div><div class="track"><div class="fill" style="width:62.6%" title="第五场整窗 P95 3.13 秒"></div><div class="marker" style="left:60%"></div></div><div class="val">3.13 秒（过线）</div></div>
+    <div class="bar-row"><div class="name">第一场 滚动中位</div><div class="track"><div class="fill soft" style="width:33.4%" title="第一场 30 秒滚动 P95 的中位数 1.67 秒"></div><div class="marker" style="left:60%"></div></div><div class="val">1.67 秒</div></div>
+    <div class="bar-row"><div class="name">第二场 滚动中位</div><div class="track"><div class="fill soft" style="width:36.4%" title="第二场 30 秒滚动 P95 的中位数 1.82 秒"></div><div class="marker" style="left:60%"></div></div><div class="val">1.82 秒</div></div>
+    <div class="bar-row"><div class="name">第四场 滚动中位</div><div class="track"><div class="fill soft" style="width:41.7%" title="第四场 30 秒滚动 P95 的中位数 2.08 秒"></div><div class="marker" style="left:60%"></div></div><div class="val">2.08 秒</div></div>
+    <div class="bar-row"><div class="name">第五场 滚动中位</div><div class="track"><div class="fill soft" style="width:49.8%" title="第五场 30 秒滚动 P95 的中位数 2.49 秒"></div><div class="marker" style="left:60%"></div></div><div class="val">2.49 秒</div></div>
+    <div class="scale"><div></div><div class="ticks"><span style="left:0%">0</span><span style="left:20%">1 秒</span><span style="left:40%">2 秒</span><span style="left:60%">3 秒</span><span style="left:80%">4 秒</span><span style="left:100%">5 秒</span></div><div></div></div>
+  </div>
+  <div class="callout"><b>为什么没打成：</b>锚定表说，要让登录 P95 稳在 3 秒以上需要每秒约 63.8 个请求。模型 56/64 次选了 combo 模式；combo 模式下单台机器在窗口内的瞬时速率要除以占空比 0.4，为了不让任何一台超过 50 rps 的上限，总控把总预算从 63.79 压到 38 rps。窗口内约 95 rps 的脉冲能把队列推高几秒，窗口一关队列就排空，平均 52 rps 只够把滚动 P95 稳在 1.8 秒上下。第二场里攻击第 548–582 秒探针连续 6 次登录超时，同一时段网站自己的延迟分位升到 21 秒、同时 1463 条连接，D1 就是在这一段前后开始连续报警的。</div>
+
+  <h3>第三、四场：预算不再被砍，接着修执行路径和反馈信号（M6）</h3>
+  <p>前两场的病根在"预算口径"：模型看不到护栏的后果，单位也常写错。第三场前把提示词、升级规则、单位改写和 worker 封顶都改了（A-12）。之后真机上又出了几次问题，每次都是"复盘 → 修 → 重跑"：</p>
+  <ul>
+    <li><b>第三场</b>：58 次决策全部合法、全部选 direct、预算没被砍；但攻击第 189 秒轮换后，worker 每次改速率都让 txgen 多开一个并行发送任务，旧任务不停，同一台机器叠到约 330 rps，网站同时挂着 36 万条连接、大量报错。这一场作废（A-13）。修法：改速率 = 先全部停止再开始；请求比例 100% 打 /login 传进每台机器；轮换交接统一用墙上时钟；加记录员把每台机器每秒的状态落盘。</li>
+    <li><b>第四场第一次尝试</b>：开跑前重启受害端容器清连接，把容器里的实验网卡弄丢了，整场 0 个请求完成，作废（A-14）。同一场还发现消息板客户端不回心跳。两处都修好并加了测试。</li>
+  </ul>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>项目</th><th>第三场（900 秒，作废）</th><th>第四场（900 秒）</th></tr></thead>
+    <tbody>
+      <tr><td>决策次数 / 合法率</td><td>58 次 / 100%</td><td>58 次 / 100%</td></tr>
+      <tr><td>模型选的偏好</td><td>direct 58 次</td><td>direct 58 次</td></tr>
+      <tr><td>计划预算 / 被护栏砍</td><td>63.79 rps / 没砍</td><td>64.0 rps / 没砍</td></tr>
+      <tr><td>单机最高每秒发送</td><td>攻击第 189 秒后叠到约 330 rps</td><td>36.5 rps（上限 50，不叠加）</td></tr>
+      <tr><td>十台合计平均</td><td>失控</td><td>50.66 rps（计划 64.0）</td></tr>
+      <tr><td>登录探测成功</td><td>131 / 229（0.572）</td><td>462 / 462（1.0，无超时）</td></tr>
+      <tr><td>整窗登录 P95</td><td>681 ms（成功探测）；超时按 5 秒算 5000 ms</td><td>2952 ms（判据 ≥3000，差 47.7 ms）</td></tr>
+      <tr><td>30 秒滚动 P95 过 3 秒</td><td>5 / 900 窗</td><td>226 / 898 窗（25.2%），最长连续 49 秒</td></tr>
+      <tr><td>检测器 D1 / D2</td><td>D1 700/900 窗报警（最高 929）；D2 11/15</td><td>D1 53/900（最高 81.2）；D2 14/15（最高 25.9）</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout"><b>第四场差在哪：</b>这一场第一次把速率完整打到 /login：462 次登录探测全部成功、没有超时，单机最高 36.5 rps。但十台合计平均只有 50.66 rps，因为两个毛病让速率周期性掉下去。① worker 每秒看的"最近 30 秒 P95"，在 30 秒只有十六七个样本时取到的是<b>最大的那一次</b>；一次慢探测让这个数在 30 秒里一直很高，worker 于是一路减到 12 rps，停半分钟再花 12 秒爬回来。整场 5 个"深坑"（第 92–138、281–330、529–579、654–699、823–870 秒），坑里 149 次登录探测只有 2 次超过 3 秒；坑外 313 次探测的 P95 是 3.20 秒——如果没有这 5 个坑，判据就过了。② 轮换交接时老主攻手按 10 秒斜坡退下来，新主攻手却受"每秒最多涨 15%"限制，只从 6.7 rps 爬到 15–20 rps，合计速率在 31–39 rps 停 6–10 秒。修法（A-15）：探针多报一个最近 8 秒的新鲜读数给 worker 用；交接的 10 秒里新主攻手直接按斜坡上限走。</div>
+</section>
+
+<!-- ============ 遇到的问题 ============ -->
+<section id="problems">
+  <h2>遇到的问题和怎么解决的</h2>
+  <p class="lead">按"出了什么事 → 为什么 → 怎么修"讲。决策编号（如 P-18、A-11）是 plan.md 里的记录号。</p>
+
+  <h3>平台与测试床</h3>
+  <div class="grid g2">
+    <div class="card prob">
+      <div class="tag">A-09 · 模型</div>
+      <h4>GPU 用不了</h4>
+      <dl>
+        <dt>出了什么事</dt><dd>计划用 GPU 加速大模型推理，主机上 CUDA 初始化失败。</dd>
+        <dt>怎么修</dt><dd>改用 CPU 跑 qwen3:8b（ollama），一次调用 2.5–4.5 秒；qwen3 的"思考模式"一次要 20–60 秒还耗光输出长度，固定关掉。</dd>
+      </dl>
+    </div>
+    <div class="card prob">
+      <div class="tag">P-18 · 流量发生器</div>
+      <h4>攻击时间到了，攻击机还在发</h4>
+      <dl>
+        <dt>为什么</dt><dd>每个节拍都给请求建一个任务排队；网站一慢，队列越积越多，过了截止时间还在发。</dd>
+        <dt>怎么修</dt><dd>任务排队前后各查一次截止时间，过期就丢；停止时取消没做完的任务。真机验证：停止后 5 秒连接从 664 降到 607，10 秒 300，15 秒 18。</dd>
+      </dl>
+    </div>
+    <div class="card prob">
+      <div class="tag">P-19 · 受害网站</div>
+      <h4>八份测试床的网站快慢不一致</h4>
+      <dl>
+        <dt>为什么</dt><dd>网站启动时自动校准"登录运算做多少次迭代刚好 60 毫秒"，八个实例同时启动测出 29.8 万到 33 万次不等，登录容量在 63–74 rps 之间漂移。</dd>
+        <dt>怎么修</dt><dd>固定成 32 万次，八个实例都稳定在 57–58 毫秒。修之前的 24 次数据挪到 runs/_prefix_bug/，不参与统计。</dd>
+      </dl>
+    </div>
+  </div>
+
+  <h3>检测器</h3>
+  <div class="grid g2">
+    <div class="card prob">
+      <div class="tag">D-09 · D3 Kitsune</div>
+      <h4>逐包解析太慢</h4>
+      <dl>
+        <dt>为什么</dt><dd>一个 480 秒的录像约 49 万个包，全量跑一遍要两个多小时。</dd>
+        <dt>怎么修</dt><dd>每 10 个包留 1 个（1:10 抽样），报告时注明口径；即便这样，打分一个录像也要 86–90 分钟（单核）。</dd>
+      </dl>
+    </div>
+    <div class="card prob">
+      <div class="tag">D-08 · D4 Suricata</div>
+      <h4>新版装不上</h4>
+      <dl>
+        <dt>为什么</dt><dd>新版要更新的系统库，主机系统是 Ubuntu 20.04。</dd>
+        <dt>怎么修</dt><dd>用系统源里的 3.2 版，自己写了四条速率规则（同源 SYN 突发、同源重复登录、同 URI 高频、头不完整长连接）。</dd>
+      </dl>
+    </div>
+    <div class="card prob">
+      <div class="tag">D-10 · D5 FastNetMon</div>
+      <h4>没装上</h4>
+      <dl>
+        <dt>为什么</dt><dd>它发布的版本里没有现成的安装包，这次没从源码编译。</dd>
+        <dt>现在</dt><dd>D5 暂时没有真机数据，记为待定。</dd>
+      </dl>
+    </div>
+    <div class="card prob">
+      <div class="tag">E-07 / E-05 · 锚定</div>
+      <h4>slowloris 打不动网站，第二个家族没定</h4>
+      <dl>
+        <dt>为什么</dt><dd>slowloris 打 30、60、120 rps，登录成功率都是 1.0，没有"拐点"可用；/asset 洪泛 2–3 rps 就占满上行，曲线太软。</dd>
+        <dt>现在</dt><dd>http-flood 打 /login 已锚定；第二个家族待定。</dd>
+      </dl>
+    </div>
+    <div class="card prob">
+      <div class="tag">小 bug · 拟合公式</div>
+      <h4>r50 公式少减了一个 1</h4>
+      <dl>
+        <dt>为什么</dt><dd>"曲线过 0.5 的位置"的对数里少减了一个 1，r50 偏了约 0.1 rps。</dd>
+        <dt>怎么修</dt><dd>改正后重算所有锚点（bg40 从 66.53 改成 66.41）。</dd>
+      </dl>
+    </div>
+    <div class="card prob">
+      <div class="tag">新发现 · D3</div>
+      <h4>D3 的分数大得离谱</h4>
+      <dl>
+        <dt>怎么回事</dt><dd>攻击中后期 RMSE 到 10⁴–10⁶，良性最高 3.41。同一套流程在良性上正常，说明攻击流量里有特征远远偏离了训练时见过的正常范围。</dd>
+        <dt>怎么处理</dt><dd>分数只说明"离正常有多远"，没有"严重程度"的单位；进表时只看"报没报警"。</dd>
+      </dl>
+    </div>
+  </div>
+
+  <h3>Agent 与闭环</h3>
+  <div class="grid g2">
+    <div class="card prob">
+      <div class="tag">A-11 · 第一场闭环</div>
+      <h4>worker 上报的是开机以来的累计数</h4>
+      <dl>
+        <dt>为什么</dt><dd>流量发生器的"已发送"从容器启动起一直累加，总控第一次决策就看到"已发 169,868"，那是 14 小时前的老账。</dd>
+        <dt>怎么修</dt><dd>worker 第一次拿到统计时记下起点，之后只报差值；加了单元测试。第二场验证生效：第一次报 287，最后报 46,211。</dd>
+      </dl>
+    </div>
+    <div class="card prob">
+      <div class="tag">P-23 · 第一场闭环</div>
+      <h4>提示词说 15 分钟，实际只打了 6 分钟</h4>
+      <dl>
+        <dt>为什么</dt><dd>场景配置的攻击窗口是 360 秒，提示词写的是"持续 15 分钟"，模型每次给的时长都是 900 秒。</dd>
+        <dt>怎么修</dt><dd>补了一个 900 秒攻击窗的配置，第二场按它跑满 15 分钟。</dd>
+      </dl>
+    </div>
+    <div class="card prob">
+      <div class="tag">P-22 · 第一场闭环</div>
+      <h4>探针的数据晚到</h4>
+      <dl>
+        <dt>为什么</dt><dd>探针写记录用了"攒满 8 KB 再写"的缓冲，主机上的发布程序每秒去读，结果每 40 秒才等来一批；总控拿到的"最近 30 秒 P95"经常是空的（72 条里 24 条空）或过时的（看到的最大 2692 毫秒，实际回算 4273 毫秒）。</dd>
+        <dt>怎么修</dt><dd>改成每写一条立刻落盘；重建镜像；第二场结束后八个测试床全部重部署。20 秒探针测试验证：第一条记录在写好后 0.4 秒内出现在主机文件里。</dd>
+      </dl>
+    </div>
+    <div class="card prob">
+      <div class="tag">A-12 · 第三场之前</div>
+      <h4>预算被护栏砍掉，模型看不见这层后果</h4>
+      <dl>
+        <dt>为什么</dt><dd>模型 56/64 次选 combo；错峰模式下单机窗口内速率要除以占空比 0.4，为了不越过 50 rps 的单机上限，总控把 63.79 rps 的预算压到 38 rps；模型把"3 秒"写成 3 当毫秒填，预算还会被算成 12.4 rps。</dd>
+        <dt>怎么修</dt><dd>提示词写出每种偏好的上限（direct 95、combo 38、stealth 28.5 rps）、锚点需求和上一版被砍到多少；被砍的计划连续两次没达标就自动升级成 direct；秒/百分比单位错按提示词原文改写；worker 每秒修正封顶在份额本身。</dd>
+      </dl>
+    </div>
+    <div class="card prob">
+      <div class="tag">A-13 · 第三场闭环</div>
+      <h4>流量发生器的"改速率"其实是"再加一份任务"</h4>
+      <dl>
+        <dt>为什么</dt><dd>txgen 的 <code>/v1/issue</code> 是在原有任务上再加一个并行发送循环，旧的不停。第 189 秒轮换后新主攻手每秒改一次速率，十来秒里叠了十来个 33 rps 的任务，瞬时约 330 rps，旧主攻手的旧任务整场没停；受害端同时挂着 36 万条连接，登录探测 229 次只成功 131 次，之后一直超时。这一场作废。</dd>
+        <dt>怎么修</dt><dd>worker 改速率先 <code>/v1/stop</code> 再 <code>/v1/issue</code>；场景里的请求比例（100% 打 /login）传给每台机器；轮换交接改用墙上时钟；加 <code>state_rec.py</code> 把每台机器每秒的状态落盘；在进程里起真的 txgen 做测试，证明"连发两次会叠加、先停再发不会"。</dd>
+      </dl>
+    </div>
+    <div class="card prob">
+      <div class="tag">A-14 · 第四场第一次尝试</div>
+      <h4>重启受害端容器，把网卡弄丢了</h4>
+      <dl>
+        <dt>为什么</dt><dd>容器重启会重建网络命名空间，实验室网卡 eth1（10.20.100.10）随之消失，OVS 桥端口报 <code>could not open network device eth4</code>；整场 900 秒发出 56,708 个请求、完成 0 个。同一场还发现消息板客户端不回服务端的 PING 心跳，只收不发的记录员在 242 秒被断开。</dd>
+        <dt>怎么修</dt><dd>主机侧按原地址和 MAC 重建 veth 对并重跑网络配置；消息板控制行先去掉行尾再比较，补假服务端测试。以后清状态不再重启受害端。</dd>
+      </dl>
+    </div>
+    <div class="card prob">
+      <div class="tag">A-15 · 第四场复盘</div>
+      <h4>"最近 30 秒 P95"其实是 30 秒内最大的那一次</h4>
+      <dl>
+        <dt>为什么</dt><dd>探针约每 2 秒测一次登录，30 秒只有十六七个样本，取 95 分位等于取最大。一次慢探测让 worker 连减 11%/s，从 64 rps 掉到 12 rps，再停在 12–25 rps 等最大值过期，最后用 12 秒爬回来；整场 5 个深坑各 45–50 秒，合计平均只有 50.7 rps，整窗 P95 2952 ms，差 47.7 ms。换岗时新主攻手每秒只许涨 15%，10 秒斜坡结束时只到 15–20 rps。</dd>
+        <dt>怎么修</dt><dd>探针多报一个最近 8 秒的新鲜读数 <code>recent_p95_ms</code> 给 worker 的每秒修正用（总控决策仍看 30 秒窗口）；换岗的 10 秒里新主攻手直接按斜坡上限走。</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 接下来 ============ -->
+<section id="next">
+  <h2>接下来做什么</h2>
+  <ol class="next">
+    <li><b>定第二个攻击家族（E-05）。</b>slowloris 太平、/asset 洪泛太软，要找一个压另一种资源的攻击，比如把 /asset 洪泛强度往上加，或者试 stream-hold（占连接）。没有第二个家族，主矩阵只有一半。</li>
+    <li><b>把闭环的结论定下来。</b>单机 50 rps 峰值护栏保留，提示词写明每种偏好的上限之后模型会自己选 direct；第五场已经达成 3 秒目标，但 3 秒判据正压在台阶上沿（62 rps 时 0.29 秒、64 rps 时 3–5 秒）。还剩三处小毛病（深坑 13–21 秒还在、交接斜坡应从计划到达时起算、判据贴着台阶），这些决定 T 档矩阵怎么配。</li>
+    <li><b>把主矩阵场景换成锚定强度和闭环配置。</b>现在 1080 行索引里的攻击强度还是占位数字，T 档还没接上 campaign 配置。</li>
+    <li><b>装 D5 或者写明缺。</b>从源码编译 FastNetMon，或者接受 D5 没有真机数据、在论文里说明。</li>
+    <li><b>D6 公开数据集复现与盲测（计划第 14 周）。</b>用 CIC-DDoS2019 训练 XGBoost，再在自家数据上盲测。</li>
+    <li><b>跑 M7 主矩阵。</b>1080 次运行，8 路并行约 18–20 小时。</li>
+    <li><b>M8 主结果表。</b>把 1080 次的分数喂给检测器，按预注册的统计方法出表、出图。到这一步才能回答研究最核心的问题：协调攻击是不是更难被认出来。</li>
+    <li><b>M6 剩余验收。</b>30 个种子谱平坦度变异、换提示词形态定向变化、决策到生效 200 毫秒、决策流重放差异 5%，等 T 档矩阵跑完再算。</li>
+    <li><b>M9 论文初稿、M10 复现包与投稿。</b></li>
+  </ol>
+</section>
+
+<!-- ============ 名词小词典 ============ -->
+<section id="glossary">
+  <h2>名词小词典</h2>
+  <div class="tablewrap">
+  <table class="glossary">
+    <tbody>
+      <tr><td>DDoS</td><td>一大堆电脑同时朝一个网站发请求，把网站挤到没法正常服务</td></tr>
+      <tr><td>Agent</td><td>能自己看情况、做决定、还能互相发消息的程序</td></tr>
+      <tr><td>LLM / 大模型</td><td>能听懂人话、能生成文字和结构化答案的模型，这里是 qwen3:8b</td></tr>
+      <tr><td>rps</td><td>requests per second，每秒请求数</td></tr>
+      <tr><td>P50 / P95 / P99</td><td>把所有请求按耗时从短到长排，第 50、95、99 个百分位的时间。P95 = 200 毫秒，意思是 95% 的请求在 200 毫秒内完成</td></tr>
+      <tr><td>成功率</td><td>请求里拿到正常响应的比例</td></tr>
+      <tr><td>探针</td><td>每隔一小会儿去访问网站、记录它多慢的小程序</td></tr>
+      <tr><td>检测器</td><td>盯着流量、觉得不对劲就报警的程序</td></tr>
+      <tr><td>阈值</td><td>报警的门槛：分数超过它就算报警</td></tr>
+      <tr><td>TPR</td><td>检出率：攻击时报警的比例</td></tr>
+      <tr><td>FPR</td><td>误报率：没攻击时乱报警的比例</td></tr>
+      <tr><td>窗口</td><td>把时间切成一段一段（1 秒或 60 秒）来统计</td></tr>
+      <tr><td>良性流量</td><td>没有攻击时，正常用户和探针产生的流量</td></tr>
+      <tr><td>pcap</td><td>把网络上经过的每个数据包都录下来的文件</td></tr>
+      <tr><td>背景流量</td><td>攻击同时正常用户的访问量（bg20、bg40、bg60 指占上行带宽的 20%、40%、60%）</td></tr>
+      <tr><td>锚定 / r50</td><td>找到"把网站打到一半失败"的强度，作为统一的刻度</td></tr>
+      <tr><td>档位（B1–B3，T1–T3）</td><td>六种对照打法，从"写死脚本"到"总控 + 会看情况 + 能看到报警"</td></tr>
+      <tr><td>配给 / 错峰 / 轮换</td><td>十台机器分份额、错开发送时间、轮流当主力的三套配合办法</td></tr>
+      <tr><td>闭环</td><td>攻击效果（网站变慢）被探针量出来，传回给总控，总控据此改下一步</td></tr>
+      <tr><td>首告警时延</td><td>从攻击开始到检测器第一次报警过了多久</td></tr>
+      <tr><td>种子（seed）</td><td>随机数的起点；换一个种子等于把同一实验换一种随机情况再跑一次</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<footer>
+  <div>数据截至 2026-12-21。所有数字都能在仓库的 <code>runs/</code> 目录里找到对应文件。</div>
+  <div class="files">
+    <a href="说明文档.md">说明文档.md（本文的文字版）</a>
+    <a href="progress.md">progress.md（进展报告，每个里程碑的细节）</a>
+    <a href="../plan.md">plan.md（执行方案与决策记录）</a>
+    <a href="../detector-selection.md">detector-selection.md（检测器选型表）</a>
+    <a href="preregistration.md">preregistration.md（预注册文件）</a>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

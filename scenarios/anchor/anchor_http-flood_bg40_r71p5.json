@@ -1,0 +1,36 @@
+{
+ "anchor": {
+  "background": "bg40",
+  "family": "http-flood",
+  "strength_rps": 71.5
+ },
+ "attack": {
+  "concurrency": 64,
+  "duration_s": 360,
+  "mode": "http-flood",
+  "sources_per_attacker": 32,
+  "total_rps": 71.5,
+  "url_weights": {
+   "/login": 1.0
+  }
+ },
+ "background": {
+  "clients": 20,
+  "mix": "login:0.55,health:0.35,asset:0.10",
+  "rate_per_min": 572.0,
+  "target_utilization": 0.4
+ },
+ "capture": {
+  "post_s": 60,
+  "pre_s": 60
+ },
+ "control_mode": "cal",
+ "family": "http-flood",
+ "keep_pcap": false,
+ "name": "anchor_http-flood_bg40_r71p5",
+ "seed": 0,
+ "victim": {
+  "ip": "10.20.100.10",
+  "port": 8080
+ }
+}

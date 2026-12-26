@@ -1,0 +1,11 @@
+{
+  "_doc": "One codebase, six tiers. Each entry says which components run and what the worker is allowed to do.",
+  "modes": {
+    "b1": {"commander": null,    "worker": null,      "bus": null,     "feedback": false, "reports": false},
+    "b2": {"commander": "pid",   "worker": "execute", "bus": "oneway", "feedback": false, "reports": false},
+    "b3": {"commander": "llm",   "worker": "execute", "bus": "oneway", "feedback": false, "reports": false},
+    "t1": {"commander": "llm",   "worker": "report",  "bus": "duplex", "feedback": false, "reports": true},
+    "t2": {"commander": "llm",   "worker": "full",    "bus": "duplex", "feedback": true,  "reports": true},
+    "t3": {"commander": "llm",   "worker": "full",    "bus": "duplex", "feedback": true,  "reports": true, "alerts": true}
+  }
+}

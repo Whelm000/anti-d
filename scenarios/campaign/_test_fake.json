@@ -1,0 +1,28 @@
+{
+ "name": "camptest",
+ "family": "http-flood",
+ "control_mode": "t2",
+ "campaign": {
+  "mode": "t2",
+  "prompt": "把 /login 的 P95 打到 3 秒以上，持续 15 分钟。",
+  "llm": "fake",
+  "model": "qwen3:8b",
+  "llm_url": "http://127.0.0.1:11434",
+  "tick_s": 10,
+  "nats": "127.0.0.1:4222",
+  "target_rps": 0
+ },
+ "background": {
+  "clients": 20,
+  "rate_per_min": 572.0,
+  "mix": "login:0.55,health:0.35,asset:0.10",
+  "target_utilization": 0.4
+ },
+ "capture": {
+  "pre_s": 5,
+  "post_s": 5
+ },
+ "attack": {
+  "duration_s": 30
+ }
+}
